@@ -49,6 +49,7 @@ def main() -> None:
     results = {name: simulate(sc) for name, sc in scenarios.items()}
 
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+    categories = ["Food", "Groceries", "Accomm.", "Transport", "Comms."]
 
     # Reserve balance over months (trajectory)
     fig, axes = plt.subplots(
@@ -86,8 +87,55 @@ def main() -> None:
     fig.savefig(OUTPUTS_DIR / "cost_vs_income.png", dpi=300)
     plt.close(fig)
 
+    # Monthly cost vs income & adjustment intensity
+    fig, axes = plt.subplots(
+        2,
+        len(results),
+        sharex="col",
+        sharey="row",
+        figsize=(4.5 * len(results), 6.5),
+        squeeze=False,
+    )
+    for col, (name, out) in enumerate(results.items()):
+        ax_top = axes[0, col]
+        ax_bot = axes[1, col]
+
+        months = range(out.E_total.size)
+        ax_top.plot(months, out.E_total, linestyle="--", label="Unadjusted")
+        ax_top.plot(months, out.E_adj_total, marker="o", label="Adjusted")
+        ax_top.axhline(
+            scenarios[name].B, color="black", linestyle=":", label="Income (B)"
+        )
+        ax_top.fill_between(
+            months, out.E_adj_total, out.E_total, alpha=0.15, label="Spending cut"
+        )
+        ax_top.set_title(name)
+
+        lam_months = range(1, out.lam.size)
+        ax_bot.plot(
+            lam_months,
+            out.lam[1:] * 100,
+            marker="o",
+            label=r"Adjustment ($\lambda_t$)",
+        )
+        ax_bot.axhline(
+            100,
+            color="red",
+            linestyle="--",
+            label="Subsistence Floor (Max Cut)",
+        )
+        ax_bot.set(xlabel="Month (t)", ylim=(-5, 110))
+
+    axes[0, 0].set_ylabel("Monthly Spending (RM)")
+    axes[0, 0].legend()
+    axes[1, 0].set_ylabel(r"Adjustment Intensity $\lambda_t$ (%)")
+    axes[1, 0].legend()
+    fig.suptitle("Monthly Cost vs Income & Adjustment Intensity", fontsize=13)
+    fig.tight_layout()
+    fig.savefig(OUTPUTS_DIR / "cost_and_adjustment.png", dpi=300)
+    plt.close(fig)
+
     # Category cost drivers
-    categories = ["Food", "Groceries", "Accomm.", "Transport", "Comms."]
     fig, axes = plt.subplots(
         1, len(results), sharey=True, figsize=(4.5 * len(results), 4)
     )
@@ -102,13 +150,14 @@ def main() -> None:
         ax.set(
             xlabel="Share of Expense Growth (%)",
             title=name,
-            xlim=(0, max(shares) * 1.35),
+            xlim=(0, max(shares) * 1.6),
         )
     fig.suptitle("Category cost drivers", fontsize=13)
     fig.tight_layout()
     fig.savefig(OUTPUTS_DIR / "cost_drivers.png", dpi=300)
     plt.close(fig)
 
+    # Metrics
     for name, sc in scenarios.items():
         out = results[name]
         a_star, _ = find_min_support(sc)
