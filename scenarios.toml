@@ -18,12 +18,28 @@
 # 3: Transportation (Rigid)
 # 4: Communication (Rigid)
 
-[scenario."Baseline"]
+[scenario."Baseline"] 
 B = 1100.0
 R0 = 300.0
-E0 = [450.0, 120.0, 350.0, 120.0, 60.0]
-delta = [0.04, 0.03, 0.02, 0.03, 0.01]
+E0 = [330.45, 87.43, 229.30, 44.95, 53.01] #based on UiTM study
+delta = [0.021, 0.044, 0.016, 0.004, -0.043] #based on DOSM
 alpha = [0.75, 0.70, 1.0, 1.0, 1.0]
+T = 12 
+shocks = []
+
+
+[scenario."Low Budget"]
+base = "Baseline"
+
+# Monthly allocated budget (assumed by deducting RM 500 from original base buget)
+B = 600.0
+
+# Initial emergency reserve (assumed as well)
+R0 = 20.0
+
+# Uses the baseline expenditure and inflation rates
+shocks = []
+
 
 [scenario."Shocked (Adjustable)"]
 base = "Baseline"
