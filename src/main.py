@@ -5,8 +5,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from inflation_model_mms.model import find_min_support, simulate
-from inflation_model_mms.model_classes import ModelParams
+from model import find_min_support, simulate
+from model_classes import ModelParams
 
 SCENARIOS_PATH = Path("scenarios.toml")
 OUTPUTS_DIR = Path("plots")
@@ -178,3 +178,7 @@ def main() -> None:
             print(
                 f"  {cat:10s} | +RM {d:6.2f} | +{g * 100:5.2f}% | share={c * 100:5.1f}%"
             )
+
+
+if __name__ == "__main__":
+    main()
