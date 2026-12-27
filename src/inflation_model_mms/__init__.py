@@ -1,0 +1,131 @@
+import tomllib
+from dataclasses import replace
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from inflation_model_mms.model import find_min_support, simulate
+from inflation_model_mms.model_classes import ModelParams
+
+SCENARIOS_PATH = Path("scenarios.toml")
+OUTPUTS_DIR = Path("plots")
+
+
+def _build_shocks(T: int, entries: list[dict[str, float | int]]) -> np.ndarray:
+    shocks = np.zeros((T, 5))
+    for entry in entries:
+        shocks[int(entry["month"]) - 1, int(entry["category"])] = float(entry["rate"])
+    return shocks
+
+
+def load_scenarios(path: Path) -> dict[str, ModelParams]:
+    with path.open("rb") as f:
+        raw = tomllib.load(f)
+
+    scenarios: dict[str, ModelParams] = {}
+    for name, cfg in raw["scenario"].items():
+        cfg = dict(cfg)
+        base_name = cfg.pop("base", None)
+        shock_entries = cfg.pop("shocks", None)
+
+        if base_name is not None:
+            base = scenarios[base_name]
+            T = int(cfg.get("T", base.T))
+            if shock_entries is not None:
+                cfg["shocks"] = _build_shocks(T, shock_entries)
+            scenarios[name] = replace(base, **cfg)
+        else:
+            T = int(cfg.get("T", 12))
+            if shock_entries is not None:
+                cfg["shocks"] = _build_shocks(T, shock_entries)
+            scenarios[name] = ModelParams(**cfg)
+
+    return scenarios
+
+
+def main() -> None:
+    scenarios = load_scenarios(SCENARIOS_PATH)
+    results = {name: simulate(sc) for name, sc in scenarios.items()}
+
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Reserve balance over months (trajectory)
+    fig, axes = plt.subplots(
+        1, len(results), sharey=True, figsize=(4 * len(results), 4)
+    )
+    for ax, (name, out) in zip(axes, results.items()):
+        months = range(out.R.size)
+        ax.plot(months, out.R, marker="o", label="Reserve Balance")
+        ax.axhline(0, color="red", linestyle="--", label="Ruin (R=0)")
+        ax.set(xlabel="Month (t)", title=name)
+    axes[0].set_ylabel("Reserve Balance (RM)")
+    axes[0].legend()
+    fig.suptitle("Reserve Trajectory", fontsize=13)
+    fig.tight_layout()
+    fig.savefig(OUTPUTS_DIR / "reserves.png", dpi=300)
+    plt.close(fig)
+
+    # Monthly cost vs income
+    fig, axes = plt.subplots(
+        1, len(results), sharey=True, figsize=(4 * len(results), 4)
+    )
+    for ax, (name, out) in zip(axes, results.items()):
+        months = range(out.E_total.size)
+        ax.plot(months, out.E_total, linestyle="--", label="Unadjusted")
+        ax.plot(months, out.E_adj_total, marker="o", label="Adjusted")
+        ax.axhline(scenarios[name].B, color="black", linestyle=":", label="Income (B)")
+        ax.fill_between(
+            months, out.E_adj_total, out.E_total, alpha=0.15, label="Spending cut"
+        )
+        ax.set(xlabel="Month (t)", title=name)
+    axes[0].set_ylabel("Monthly Spending (RM)")
+    axes[0].legend()
+    fig.suptitle("Monthly cost vs Income", fontsize=13)
+    fig.tight_layout()
+    fig.savefig(OUTPUTS_DIR / "cost_vs_income.png", dpi=300)
+    plt.close(fig)
+
+    # Category cost drivers
+    categories = ["Food", "Groceries", "Accomm.", "Transport", "Comms."]
+    fig, axes = plt.subplots(
+        1, len(results), sharey=True, figsize=(4.5 * len(results), 4)
+    )
+    for ax, (name, out) in zip(axes, results.items()):
+        shares = out.C_T * 100
+        bars = ax.barh(categories, shares)
+        ax.bar_label(
+            bars,
+            labels=[f"+RM {d:.1f} ({s:.0f}%)" for d, s in zip(out.delta_E_T, shares)],
+            padding=3,
+        )
+        ax.set(
+            xlabel="Share of Expense Growth (%)",
+            title=name,
+            xlim=(0, max(shares) * 1.35),
+        )
+    fig.suptitle("Category cost drivers", fontsize=13)
+    fig.tight_layout()
+    fig.savefig(OUTPUTS_DIR / "cost_drivers.png", dpi=300)
+    plt.close(fig)
+
+    for name, sc in scenarios.items():
+        out = results[name]
+        a_star, _ = find_min_support(sc)
+        print(
+            f"{name:22s} | "
+            f"E_T=RM {out.E_total[-1]:7.2f} | "
+            f"E_adj_T=RM {out.E_adj_total[-1]:7.2f} | "
+            f"R_T=RM {out.R[-1]:6.2f} | "
+            f"R_min=RM {out.R[1:].min():6.2f} | "
+            f"lam_max={out.lam[1:].max() * 100:5.1f}% | "
+            f"tau={out.tau!s:4s} | "
+            f"A*=RM {a_star:5.2f}/mo"
+        )
+
+    for name, out in results.items():
+        print(f"\n{name}:")
+        for cat, d, g, c in zip(categories, out.delta_E_T, out.g_T, out.C_T):
+            print(
+                f"  {cat:10s} | +RM {d:6.2f} | +{g * 100:5.2f}% | share={c * 100:5.1f}%"
+            )
