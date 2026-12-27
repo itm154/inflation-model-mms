@@ -1,6 +1,6 @@
 import numpy as np
 
-from inflation_model_mms.model_classes import ModelParams, SimulationResult
+from model_classes import ModelParams, SimulationResult
 
 # Math follows what's in the document.
 # For any variables that has _i they are represented as arrays which index

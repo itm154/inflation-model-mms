@@ -7,14 +7,8 @@ authors = [{ name = "itm154", email = "ashrulfahmi@gmail.com" }]
 requires-python = ">=3.14"
 dependencies = ["matplotlib>=3.11.2", "numpy>=2.5.5"]
 
-[project.scripts]
-inflation-model-mms = "inflation_model_mms:main"
-
-[build-system]
-requires = ["uv_build>=0.13.13,<0.14.0"]
-build-backend = "uv_build"
-
 [tool.basedpyright]
+extraPaths = ["src"]
 reportConstantRedefinition = false
 reportAny = false
 reportUnknownMemberType = false

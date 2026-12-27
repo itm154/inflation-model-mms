@@ -18,7 +18,7 @@
 # 3: Transportation (Rigid)
 # 4: Communication (Rigid)
 
-[scenario."Baseline"] 
+[scenario."Baseline (Adjustable)"]
 B = 1100.0
 R0 = 300.0
 E0 = [330.45, 87.43, 229.30, 44.95, 53.01] #based on UiTM study
@@ -42,7 +42,7 @@ shocks = []
 
 
 [scenario."Shocked (Adjustable)"]
-base = "Baseline"
+base = "Baseline (Adjustable)"
 shocks = [
   { month = 3, category = 0, rate = 0.05 }, # Month 3: +5% food shock
   { month = 6, category = 3, rate = 0.08 }, # Month 6: +8% transport shock

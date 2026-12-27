@@ -116,7 +116,7 @@ wheels = [
 [[package]]
 name = "inflation-model-mms"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "matplotlib" },
     { name = "numpy" },
