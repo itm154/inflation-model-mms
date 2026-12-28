@@ -24,25 +24,18 @@ R0 = 300.0
 E0 = [330.45, 87.43, 229.30, 44.95, 53.01] #based on UiTM study
 delta = [0.021, 0.044, 0.016, 0.004, -0.043] #based on DOSM
 alpha = [0.75, 0.70, 1.0, 1.0, 1.0]
-T = 12 
+T = 12
 shocks = []
 
 
 [scenario."Low Budget"]
 base = "Baseline (Adjustable)"
-
-# Monthly allocated budget (assumed by deducting RM 500 from original base buget)
-B = 600.0
-
-# Initial emergency reserve (assumed as well)
-R0 = 20.0
-
-# Uses the baseline expenditure and inflation rates
+B = 600.0 # Monthly allocated budget (assumed by deducting RM 500 from original base buget)
+R0 = 20.0 # Initial emergency reserve (assumed as well)
 shocks = []
 
 [scenario."Baseline - 2022 Inflation"] #based on DOSM 2022 values
 base = "Baseline (Adjustable)"
-
 delta = [0.058, 0.020, 0.018, 0.047, 0.000]
 shocks = []
 
@@ -50,25 +43,6 @@ shocks = []
 base = "Low Budget"
 delta = [0.058, 0.020, 0.018, 0.047, 0.000]
 shocks = []
-
-[scenario."Shocked (Adjustable)"]
-base = "Baseline (Adjustable)"
-shocks = [
-  { month = 3, category = 0, rate = 0.05 }, # Month 3: +5% food shock
-  { month = 6, category = 3, rate = 0.08 }, # Month 6: +8% transport shock
-]
-
-# [scenario."Shocked (All rigid)"]
-# base = "Baseline"
-# alpha = [1.0, 1.0, 1.0, 1.0, 1.0]
-# shocks = [
-#   { month = 3, category = 0, rate = 0.05 }, # Month 3: +5% food shock
-#   { month = 6, category = 3, rate = 0.08 }, # Month 6: +8% transport shock
-# ]
-
-# Creates DOSM monthly shock scenarios for 2022
-# Monthly shocks derived from DOSM 2022 MoM rates
-# Shock = observed monthly rate - baseline monthly rate
 
 [scenario."Baseline - 2022 Monthly Shocks"]
 base = "Baseline - 2022 Inflation"
@@ -199,4 +173,3 @@ shocks = [
   { month = 12, category = 3, rate = -0.002834744882 },
   { month = 12, category = 4, rate = -0.001000000000 },
 ]
-# Ends shock creation
