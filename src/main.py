@@ -161,6 +161,58 @@ def main() -> None:
     fig.savefig(OUTPUTS_DIR / "cost_drivers.png", dpi=300)
     plt.close(fig)
 
+
+    # Monthly inflation rates: Base vs Alternative
+    shock_sc = scenarios["Baseline - 2022 Monthly Shocks"]
+
+    months = np.arange(1, shock_sc.T + 1)
+
+    # Constant monthly rate from annual delta
+    base_rates = (
+        (1.0 + shock_sc.delta) ** (1.0 / 12.0) - 1.0
+    )
+
+    # Monthly rates after applying DOSM shocks
+    actual_rates = base_rates + shock_sc.shocks
+
+    fig, axes = plt.subplots(
+        5, 1, figsize=(10, 12), sharex=True
+    )
+
+    for i, ax in enumerate(axes):
+        ax.axhline(
+            base_rates[i] * 100,
+            color="gray",
+            linestyle="--",
+            label="Base model"
+        )
+
+        ax.plot(
+            months,
+            actual_rates[:, i] * 100,
+            marker="o",
+            label="Alternative model"
+        )
+
+        ax.set_title(categories[i])
+        ax.set_ylabel("Monthly rate (%)")
+        ax.legend()
+
+    axes[-1].set_xlabel("Month (2022)")
+    axes[-1].set_xticks(months)
+
+    fig.suptitle(
+        "2022 Monthly Inflation: Base vs Alternative Model"
+    )
+
+    fig.tight_layout()
+    fig.savefig(
+        OUTPUTS_DIR / "monthly_inflation_shocks.png",
+        dpi=300
+    )
+    plt.close(fig)
+
+
     # Metrics
     for name, sc in scenarios.items():
         out = results[name]
