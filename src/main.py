@@ -144,14 +144,18 @@ def main() -> None:
         bars = ax.barh(categories, shares)
         ax.bar_label(
             bars,
-            labels=[f"+RM {d:.1f} ({s:.0f}%)" for d, s in zip(out.delta_E_T, shares)],
+            labels=[f"+RM {d:.2f} ({s:.1f}%)" for d, s in zip(out.delta_E_T, shares)],
             padding=3,
         )
         ax.set(
             xlabel="Share of Expense Growth (%)",
             title=name,
-            xlim=(0, max(shares) * 1.6),
+            xlim=(
+                min(0, float(np.min(shares)) * 1.2),
+                max(0, float(np.max(shares)) * 1.3)
+            )
         )
+
     fig.suptitle("Category cost drivers", fontsize=13)
     fig.tight_layout()
     fig.savefig(OUTPUTS_DIR / "cost_drivers.png", dpi=300)
