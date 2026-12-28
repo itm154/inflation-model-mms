@@ -29,7 +29,7 @@ shocks = []
 
 
 [scenario."Low Budget"]
-base = "Baseline"
+base = "Baseline (Adjustable)"
 
 # Monthly allocated budget (assumed by deducting RM 500 from original base buget)
 B = 600.0
@@ -40,6 +40,16 @@ R0 = 20.0
 # Uses the baseline expenditure and inflation rates
 shocks = []
 
+[scenario."Baseline - 2022 Inflation"] #based on DOSM 2022 values
+base = "Baseline (Adjustable)"
+
+delta = [0.058, 0.020, 0.018, 0.047, 0.000]
+shocks = []
+
+[scenario."Low Budget - 2022 Inflation"]
+base = "Low Budget"
+delta = [0.058, 0.020, 0.018, 0.047, 0.000]
+shocks = []
 
 [scenario."Shocked (Adjustable)"]
 base = "Baseline (Adjustable)"
