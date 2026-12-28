@@ -1,0 +1,67 @@
+# Schema example:
+# [scenario."Scenario Name"]
+# base = "Baseline"                        # Optional: inherit fields from an earlier scenario
+# B = 1100.0                               # Fixed monthly income (RM/month)
+# R0 = 300.0                               # Initial reserve (RM, > 0)
+# T = 12                                   # Optional: duration in months (default: 12)
+# E0 = [450.0, 120.0, 350.0, 120.0, 60.0]  # Initial monthly expenses per category (RM)
+# delta = [0.04, 0.03, 0.02, 0.03, 0.01]   # Effective annual inflation rate per category
+# alpha = [0.75, 0.70, 1.0, 1.0, 1.0]      # Subsistence floor (0 < alpha <= 1; idx 2-4 must be 1.0)
+# shocks = [                               # Optional: monthly price shocks (1-indexed month)
+#   { month = 3, category = 0, rate = 0.05 },
+# ]
+#
+# Category:
+# 0: Food and beverages (Adjustable)
+# 1: Groceries and Personal Necessities (Adjustable)
+# 2: Accommodation and Utilities (Rigid)
+# 3: Transportation (Rigid)
+# 4: Communication (Rigid)
+
+[scenario."Baseline (Adjustable)"]
+B = 1100.0
+R0 = 300.0
+E0 = [330.45, 87.43, 229.30, 44.95, 53.01] #based on UiTM study
+delta = [0.021, 0.044, 0.016, 0.004, -0.043] #based on DOSM
+alpha = [0.75, 0.70, 1.0, 1.0, 1.0]
+T = 12 
+shocks = []
+
+
+[scenario."Low Budget"]
+base = "Baseline (Adjustable)"
+
+# Monthly allocated budget (assumed by deducting RM 500 from original base buget)
+B = 600.0
+
+# Initial emergency reserve (assumed as well)
+R0 = 20.0
+
+# Uses the baseline expenditure and inflation rates
+shocks = []
+
+[scenario."Baseline - 2022 Inflation"] #based on DOSM 2022 values
+base = "Baseline (Adjustable)"
+
+delta = [0.058, 0.020, 0.018, 0.047, 0.000]
+shocks = []
+
+[scenario."Low Budget - 2022 Inflation"]
+base = "Low Budget"
+delta = [0.058, 0.020, 0.018, 0.047, 0.000]
+shocks = []
+
+[scenario."Shocked (Adjustable)"]
+base = "Baseline (Adjustable)"
+shocks = [
+  { month = 3, category = 0, rate = 0.05 }, # Month 3: +5% food shock
+  { month = 6, category = 3, rate = 0.08 }, # Month 6: +8% transport shock
+]
+
+# [scenario."Shocked (All rigid)"]
+# base = "Baseline"
+# alpha = [1.0, 1.0, 1.0, 1.0, 1.0]
+# shocks = [
+#   { month = 3, category = 0, rate = 0.05 }, # Month 3: +5% food shock
+#   { month = 6, category = 3, rate = 0.08 }, # Month 6: +8% transport shock
+# ]
