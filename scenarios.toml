@@ -18,158 +18,36 @@
 # 3: Transportation (Rigid)
 # 4: Communication (Rigid)
 
-[scenario."Baseline (Adjustable)"]
-B = 1100.0
-R0 = 300.0
-E0 = [330.45, 87.43, 229.30, 44.95, 53.01] #based on UiTM study
-delta = [0.021, 0.044, 0.016, 0.004, -0.043] #based on DOSM
+[scenario."Baseline (DOSM)"]
+B = 745.14                                   # Break even budget
+R0 = 50.0
+E0 = [330.45, 87.43, 229.30, 44.95, 53.01]   # UiTM study (sum = RM 745.14)
+delta = [0.021, 0.044, 0.016, 0.004, -0.043] # DOSM 2025
 alpha = [0.75, 0.70, 1.0, 1.0, 1.0]
 T = 12
 shocks = []
 
+[scenario."2022 Inflation (No Adjustment)"]
+base = "Baseline (DOSM)"
+delta = [0.058, 0.020, 0.018, 0.047, 0.000] # DOSM 2022 annual CPI
+alpha = [1.0, 1.0, 1.0, 1.0, 1.0]           # Rigid (For Q4)
 
-[scenario."Low Budget"]
-base = "Baseline (Adjustable)"
-B = 600.0 # Monthly allocated budget (assumed by deducting RM 500 from original base buget)
-R0 = 20.0 # Initial emergency reserve (assumed as well)
-shocks = []
+[scenario."2022 Inflation (Adjustable)"]
+base = "2022 Inflation (No Adjustment)"
+alpha = [0.75, 0.70, 1.0, 1.0, 1.0]     # Show trimming to prevent ruin
 
-[scenario."Baseline - 2022 Inflation"] #based on DOSM 2022 values
-base = "Baseline (Adjustable)"
-delta = [0.058, 0.020, 0.018, 0.047, 0.000]
-shocks = []
+[scenario."Tight Budget - 2022 Inflation"]
+base = "2022 Inflation (Adjustable)"
+B = 640.0                            # Just above RM 636.30 floor; drains reserves mid-year
 
-[scenario."Low Budget - 2022 Inflation"]
-base = "Low Budget"
-delta = [0.058, 0.020, 0.018, 0.047, 0.000]
-shocks = []
-
-[scenario."Baseline - 2022 Monthly Shocks"]
-base = "Baseline - 2022 Inflation"
+[scenario."Tight Budget - 2022 Peak Shocks"]
+base = "Tight Budget - 2022 Inflation"
+# Peak positive monthly CPI deviations from DOSM 2022 (Months 3, 5, 6)
 shocks = [
-  { month = 1, category = 0, rate = 0.001290584276 },
-  { month = 1, category = 1, rate = 0.001348418698 },
-  { month = 1, category = 2, rate = -0.001487765471 },
-  { month = 1, category = 3, rate = 0.000165255118 },
-  { month = 1, category = 4, rate = 0.000000000000 },
-  { month = 2, category = 0, rate = -0.003709415724 },
-  { month = 2, category = 1, rate = 0.000348418698 },
-  { month = 2, category = 2, rate = 0.001512234529 },
-  { month = 2, category = 3, rate = -0.001834744882 },
-  { month = 2, category = 4, rate = 0.000000000000 },
-  { month = 3, category = 0, rate = -0.001709415724 },
   { month = 3, category = 1, rate = 0.004348418698 },
-  { month = 3, category = 2, rate = -0.000487765471 },
   { month = 3, category = 3, rate = 0.007165255118 },
-  { month = 3, category = 4, rate = 0.000000000000 },
-  { month = 4, category = 0, rate = -0.000709415724 },
-  { month = 4, category = 1, rate = -0.001651581302 },
-  { month = 4, category = 2, rate = -0.001487765471 },
-  { month = 4, category = 3, rate = 0.000165255118 },
-  { month = 4, category = 4, rate = 0.000000000000 },
   { month = 5, category = 0, rate = 0.004290584276 },
-  { month = 5, category = 1, rate = -0.000651581302 },
-  { month = 5, category = 2, rate = 0.001512234529 },
   { month = 5, category = 3, rate = 0.007165255118 },
-  { month = 5, category = 4, rate = 0.000000000000 },
   { month = 6, category = 0, rate = 0.007290584276 },
-  { month = 6, category = 1, rate = 0.002348418698 },
-  { month = 6, category = 2, rate = -0.001487765471 },
   { month = 6, category = 3, rate = 0.009165255118 },
-  { month = 6, category = 4, rate = 0.000000000000 },
-  { month = 7, category = 0, rate = 0.002290584276 },
-  { month = 7, category = 1, rate = -0.002651581302 },
-  { month = 7, category = 2, rate = -0.000487765471 },
-  { month = 7, category = 3, rate = 0.001165255118 },
-  { month = 7, category = 4, rate = 0.000000000000 },
-  { month = 8, category = 0, rate = -0.001709415724 },
-  { month = 8, category = 1, rate = 0.001348418698 },
-  { month = 8, category = 2, rate = 0.002512234529 },
-  { month = 8, category = 3, rate = -0.007834744882 },
-  { month = 8, category = 4, rate = 0.000000000000 },
-  { month = 9, category = 0, rate = -0.001709415724 },
-  { month = 9, category = 1, rate = -0.000651581302 },
-  { month = 9, category = 2, rate = -0.001487765471 },
-  { month = 9, category = 3, rate = -0.002834744882 },
-  { month = 9, category = 4, rate = 0.000000000000 },
-  { month = 10, category = 0, rate = 0.000290584276 },
-  { month = 10, category = 1, rate = 0.001348418698 },
-  { month = 10, category = 2, rate = -0.001487765471 },
-  { month = 10, category = 3, rate = -0.002834744882 },
-  { month = 10, category = 4, rate = 0.000000000000 },
-  { month = 11, category = 0, rate = 0.002290584276 },
-  { month = 11, category = 1, rate = 0.001348418698 },
-  { month = 11, category = 2, rate = 0.000512234529 },
-  { month = 11, category = 3, rate = -0.003834744882 },
-  { month = 11, category = 4, rate = 0.000000000000 },
-  { month = 12, category = 0, rate = 0.000290584276 },
-  { month = 12, category = 1, rate = -0.002651581302 },
-  { month = 12, category = 2, rate = -0.000487765471 },
-  { month = 12, category = 3, rate = -0.002834744882 },
-  { month = 12, category = 4, rate = -0.001000000000 },
-]
-
-[scenario."Low Budget - 2022 Monthly Shocks"]
-base = "Low Budget - 2022 Inflation"
-shocks = [
-  { month = 1, category = 0, rate = 0.001290584276 },
-  { month = 1, category = 1, rate = 0.001348418698 },
-  { month = 1, category = 2, rate = -0.001487765471 },
-  { month = 1, category = 3, rate = 0.000165255118 },
-  { month = 1, category = 4, rate = 0.000000000000 },
-  { month = 2, category = 0, rate = -0.003709415724 },
-  { month = 2, category = 1, rate = 0.000348418698 },
-  { month = 2, category = 2, rate = 0.001512234529 },
-  { month = 2, category = 3, rate = -0.001834744882 },
-  { month = 2, category = 4, rate = 0.000000000000 },
-  { month = 3, category = 0, rate = -0.001709415724 },
-  { month = 3, category = 1, rate = 0.004348418698 },
-  { month = 3, category = 2, rate = -0.000487765471 },
-  { month = 3, category = 3, rate = 0.007165255118 },
-  { month = 3, category = 4, rate = 0.000000000000 },
-  { month = 4, category = 0, rate = -0.000709415724 },
-  { month = 4, category = 1, rate = -0.001651581302 },
-  { month = 4, category = 2, rate = -0.001487765471 },
-  { month = 4, category = 3, rate = 0.000165255118 },
-  { month = 4, category = 4, rate = 0.000000000000 },
-  { month = 5, category = 0, rate = 0.004290584276 },
-  { month = 5, category = 1, rate = -0.000651581302 },
-  { month = 5, category = 2, rate = 0.001512234529 },
-  { month = 5, category = 3, rate = 0.007165255118 },
-  { month = 5, category = 4, rate = 0.000000000000 },
-  { month = 6, category = 0, rate = 0.007290584276 },
-  { month = 6, category = 1, rate = 0.002348418698 },
-  { month = 6, category = 2, rate = -0.001487765471 },
-  { month = 6, category = 3, rate = 0.009165255118 },
-  { month = 6, category = 4, rate = 0.000000000000 },
-  { month = 7, category = 0, rate = 0.002290584276 },
-  { month = 7, category = 1, rate = -0.002651581302 },
-  { month = 7, category = 2, rate = -0.000487765471 },
-  { month = 7, category = 3, rate = 0.001165255118 },
-  { month = 7, category = 4, rate = 0.000000000000 },
-  { month = 8, category = 0, rate = -0.001709415724 },
-  { month = 8, category = 1, rate = 0.001348418698 },
-  { month = 8, category = 2, rate = 0.002512234529 },
-  { month = 8, category = 3, rate = -0.007834744882 },
-  { month = 8, category = 4, rate = 0.000000000000 },
-  { month = 9, category = 0, rate = -0.001709415724 },
-  { month = 9, category = 1, rate = -0.000651581302 },
-  { month = 9, category = 2, rate = -0.001487765471 },
-  { month = 9, category = 3, rate = -0.002834744882 },
-  { month = 9, category = 4, rate = 0.000000000000 },
-  { month = 10, category = 0, rate = 0.000290584276 },
-  { month = 10, category = 1, rate = 0.001348418698 },
-  { month = 10, category = 2, rate = -0.001487765471 },
-  { month = 10, category = 3, rate = -0.002834744882 },
-  { month = 10, category = 4, rate = 0.000000000000 },
-  { month = 11, category = 0, rate = 0.002290584276 },
-  { month = 11, category = 1, rate = 0.001348418698 },
-  { month = 11, category = 2, rate = 0.000512234529 },
-  { month = 11, category = 3, rate = -0.003834744882 },
-  { month = 11, category = 4, rate = 0.000000000000 },
-  { month = 12, category = 0, rate = 0.000290584276 },
-  { month = 12, category = 1, rate = -0.002651581302 },
-  { month = 12, category = 2, rate = -0.000487765471 },
-  { month = 12, category = 3, rate = -0.002834744882 },
-  { month = 12, category = 4, rate = -0.001000000000 },
 ]

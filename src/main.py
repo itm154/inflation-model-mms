@@ -242,38 +242,35 @@ def main() -> None:
         fig.savefig(COMBO_DIR / f"{slug}.png", dpi=300)
         plt.close(fig)
 
-    # Monthly inflation rates: Base vs Alternative
-    shock_sc = scenarios["Baseline - 2022 Monthly Shocks"]
+    # Monthly inflation rates for scenarios with shocks
+    for name, shock_sc in scenarios.items():
+        if not np.any(shock_sc.shocks):
+            continue
 
-    months = np.arange(1, shock_sc.T + 1)
+        months = np.arange(1, shock_sc.T + 1)
+        base_rates = (1.0 + shock_sc.delta) ** (1.0 / 12.0) - 1.0
+        actual_rates = base_rates + shock_sc.shocks
 
-    # Constant monthly rate from annual delta
-    base_rates = (1.0 + shock_sc.delta) ** (1.0 / 12.0) - 1.0
+        fig, axes = plt.subplots(5, 1, figsize=(10, 12), sharex=True)
+        for i, ax in enumerate(axes):
+            ax.axhline(
+                base_rates[i] * 100, color="gray", linestyle="--", label="Base model"
+            )
+            ax.plot(
+                months, actual_rates[:, i] * 100, marker="o", label="With shocks"
+            )
+            ax.set_title(categories[i])
+            ax.set_ylabel("Monthly rate (%)")
+            ax.legend()
 
-    # Monthly rates after applying DOSM shocks
-    actual_rates = base_rates + shock_sc.shocks
+        axes[-1].set_xlabel("Month (t)")
+        axes[-1].set_xticks(months)
 
-    fig, axes = plt.subplots(5, 1, figsize=(10, 12), sharex=True)
-
-    for i, ax in enumerate(axes):
-        ax.axhline(
-            base_rates[i] * 100, color="gray", linestyle="--", label="Base model"
-        )
-
-        ax.plot(months, actual_rates[:, i] * 100, marker="o", label="Alternative model")
-
-        ax.set_title(categories[i])
-        ax.set_ylabel("Monthly rate (%)")
-        ax.legend()
-
-    axes[-1].set_xlabel("Month (2022)")
-    axes[-1].set_xticks(months)
-
-    fig.suptitle("2022 Monthly Inflation: Base vs Alternative Model")
-
-    fig.tight_layout()
-    fig.savefig(OUTPUTS_DIR / "monthly_inflation_shocks.png", dpi=300)
-    plt.close(fig)
+        fig.suptitle(f"Monthly Inflation Rates: {name}")
+        fig.tight_layout()
+        slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+        fig.savefig(OUTPUTS_DIR / f"monthly_inflation_shocks_{slug}.png", dpi=300)
+        plt.close(fig)
 
     # Metrics
     for name, sc in scenarios.items():
