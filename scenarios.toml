@@ -18,7 +18,7 @@
 # 3: Transportation (Rigid)
 # 4: Communication (Rigid)
 
-[scenario."Baseline (DOSM)"]
+[scenario."Baseline (DOSM 2025)"]
 B = 745.14                                   # Break even budget
 R0 = 50.0
 E0 = [330.45, 87.43, 229.30, 44.95, 53.01]   # UiTM study (sum = RM 745.14)
@@ -28,7 +28,7 @@ T = 12
 shocks = []
 
 [scenario."2022 Inflation (No Adjustment)"]
-base = "Baseline (DOSM)"
+base = "Baseline (DOSM 2025)"
 delta = [0.058, 0.020, 0.018, 0.047, 0.000] # DOSM 2022 annual CPI
 alpha = [1.0, 1.0, 1.0, 1.0, 1.0]           # Rigid (For Q4)
 
