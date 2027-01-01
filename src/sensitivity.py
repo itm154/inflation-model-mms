@@ -4,16 +4,17 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-SRC_DIR = Path(__file__).resolve().parent
-ROOT_DIR = SRC_DIR.parent
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
 import matplotlib.pyplot as plt
 import numpy as np
 
 from main import load_scenarios
 from model import find_min_support, simulate
+
+SRC_DIR = Path(__file__).resolve().parent
+ROOT_DIR = SRC_DIR.parent
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
 
 SCENARIOS_PATH = ROOT_DIR / "scenarios.toml"
 OUTPUTS_DIR = ROOT_DIR / "plots" / "sensitivity"
@@ -67,7 +68,10 @@ def plot_spider(
     specs = [
         ("Allowance (B)", lambda s, f: replace(s, B=s.B * f)),
         ("Inflation (delta)", lambda s, f: replace(s, delta=s.delta * f)),
-        ("Floor alpha (0..1)", lambda s, f: replace(s, alpha=scaled_alpha_flexible(s, f))),
+        (
+            "Floor alpha (0..1)",
+            lambda s, f: replace(s, alpha=scaled_alpha_flexible(s, f)),
+        ),
         ("Reserve R0", lambda s, f: replace(s, R0=max(1e-3, s.R0 * f))),
     ]
     if np.any(sc.shocks):
@@ -179,21 +183,30 @@ def main(target_scenario: str | None = None, pct_delta: float = 0.25) -> None:
             run_sweep(
                 sc,
                 "B",
-                [(f"{m:.0%}", replace(sc, B=sc.B * m)) for m in (0.8, 0.9, 1.0, 1.1, 1.2)],
+                [
+                    (f"{m:.0%}", replace(sc, B=sc.B * m))
+                    for m in (0.8, 0.9, 1.0, 1.1, 1.2)
+                ],
             )
         )
         rows.extend(
             run_sweep(
                 sc,
                 "R0",
-                [(f"RM {r0:.0f}", replace(sc, R0=r0)) for r0 in (10.0, 50.0, 100.0, 200.0)],
+                [
+                    (f"RM {r0:.0f}", replace(sc, R0=r0))
+                    for r0 in (10.0, 50.0, 100.0, 200.0)
+                ],
             )
         )
         rows.extend(
             run_sweep(
                 sc,
                 "delta",
-                [(f"{m:.0%}", replace(sc, delta=sc.delta * m)) for m in (0.75, 1.0, 1.25)],
+                [
+                    (f"{m:.0%}", replace(sc, delta=sc.delta * m))
+                    for m in (0.75, 1.0, 1.25)
+                ],
             )
         )
         rows.extend(
@@ -235,7 +248,7 @@ def main(target_scenario: str | None = None, pct_delta: float = 0.25) -> None:
         )
         for r in rows:
             print(
-                f"{r['parameter']:11s} | {r['scenario']:10s} | tau={str(r['tau']):4s} | "
+                f"{r['parameter']:11s} | {r['scenario']:10s} | tau={r['tau']!s:4s} | "
                 f"R_min=RM {r['R_min']:7.2f} | R_T=RM {r['R_T']:7.2f} | A*=RM {r['A_star']:6.2f}"
             )
 
@@ -244,7 +257,10 @@ def main(target_scenario: str | None = None, pct_delta: float = 0.25) -> None:
         specs = [
             ("Allowance (B)", lambda s, f: replace(s, B=s.B * f)),
             ("Inflation (delta)", lambda s, f: replace(s, delta=s.delta * f)),
-            ("Floor alpha (0..1)", lambda s, f: replace(s, alpha=scaled_alpha_flexible(s, f))),
+            (
+                "Floor alpha (0..1)",
+                lambda s, f: replace(s, alpha=scaled_alpha_flexible(s, f)),
+            ),
             ("Reserve R0", lambda s, f: replace(s, R0=max(1e-3, s.R0 * f))),
         ]
         if np.any(sc.shocks):
