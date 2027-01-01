@@ -5,11 +5,11 @@ from model_classes import ModelParams, SimulationResult
 # Math follows what's in the document.
 # For any variables that has _i they are represented as arrays which index
 # follows what's in the document:
-# 1. Food and beverages: Adjustable
-# 2. Groceries and Personal Necessities: Adjustable
-# 3. Accomodation amd Utilities: Rigid
-# 4. Transportation: Rigid
-# 5. Communication: Rigid
+# 0. Food and beverages: Adjustable
+# 1. Groceries and Personal Necessities: Adjustable
+# 2. Accomodation amd Utilities: Rigid
+# 3. Transportation: Rigid
+# 4. Communication: Rigid
 
 
 def simulate(params: ModelParams, top_up: float = 0.0) -> SimulationResult:
